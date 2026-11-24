@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartLead Pro | Nigerian Web Agency Lead Finder & Pitch CRM</title>
+  <meta name="description" content="Find local businesses across Nigeria without websites and pitch them web design services via one-click WhatsApp and email." />
+
+  <!-- Tailwind CSS & Lucide Icons -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              green: '#008751',
+              darkgreen: '#005A36',
+              navy: '#0F172A',
+              slate: '#1E293B',
+              accent: '#F59E0B',
+              emerald: '#10B981',
+              card: '#FFFFFF'
+            }
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col antialiased selection:bg-emerald-500 selection:text-white">
+
+  <!-- HEADER NAVIGATION -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-brand-green text-white flex items-center justify-center font-bold shadow-md shadow-emerald-700/20">
+          <i data-lucide="radar" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-black text-lg text-slate-900 tracking-tight leading-none">NaijaLead <span class="text-brand-green">CRM</span></h1>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200">Nigeria Edition</span>
+          </div>
+          <p class="text-[11px] text-slate-500 font-medium">Web Design Lead Discovery & WhatsApp Pitch Engine</p>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="flex items-center gap-2.5">
+        <button onclick="openAddLeadModal()" class="px-3.5 py-2 rounded-xl bg-brand-green hover:bg-brand-darkgreen text-white text-xs font-bold shadow-sm transition-all flex items-center gap-1.5">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Add New Lead</span>
+        </button>
+        <button onclick="exportLeadsJSON()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors flex items-center gap-1.5" title="Export Leads Backup">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">Export CSV/JSON</span>
+        </button>
+        <button onclick="resetSampleData()" class="px-2.5 py-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 text-xs transition-colors" title="Reset to Default Leads">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full space-y-6">
+
+    <!-- STATS STRIP -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-between">
+        <div>
+          <span class="text-xs text-slate-500 font-semibold block">Total Leads</span>
+          <span id="statTotal" class="text-2xl font-black text-slate-900 mt-0.5 block">0</span>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+          <i data-lucide="users" class="w-5 h-5"></i>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-between">
+        <div>
+          <span class="text-xs text-rose-600 font-semibold block flex items-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span> No Website (Hot Leads)
+          </span>
+          <span id="statNoWeb" class="text-2xl font-black text-rose-600 mt-0.5 block">0</span>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+          <i data-lucide="alert-circle" class="w-5 h-5"></i>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-between">
+        <div>
+          <span class="text-xs text-emerald-600 font-semibold block">Pitched on WhatsApp</span>
+          <span id="statPitched" class="text-2xl font-black text-emerald-700 mt-0.5 block">0</span>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+          <i data-lucide="message-square" class="w-5 h-5"></i>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-between">
+        <div>
+          <span class="text-xs text-slate-500 font-semibold block">Pipeline Value (Est.)</span>
+          <span id="statPipeline" class="text-2xl font-black text-slate-900 mt-0.5 block">₦0</span>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+          <i data-lucide="coins" class="w-5 h-5"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW TABS & FILTERS -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+        <div class="flex items-center gap-2">
+          <button id="tabListBtn" onclick="switchView('list')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white shadow-sm flex items-center gap-1.5 transition-all">
+            <i data-lucide="list-filter" class="w-3.5 h-3.5"></i> Lead Directory
+          </button>
+          <button id="tabKanbanBtn" onclick="switchView('kanban')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center gap-1.5 transition-all">
+            <i data-lucide="columns" class="w-3.5 h-3.5"></i> CRM Pipeline Board
+          </button>
+        </div>
+
+        <div class="relative flex-1 max-w-md">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+          <input
+            type="text"
+            id="searchInput"
+            oninput="applyFilters()"
+            placeholder="Search business name, phone, area, or keywords..."
+            class="w-full pl-10 pr-4 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-brand-green focus:bg-white transition-all"
+          />
+        </div>
+      </div>
+
+      <!-- Filter Controls -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-600 uppercase text-[10px] mb-1">Industry / Sector</label>
+          <select id="filterIndustry" onchange="applyFilters()" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-medium text-slate-700 focus:outline-none focus:border-brand-green">
+            <option value="all">All Sectors (Borehole, Schools, Restaurants, Cleaning)</option>
+            <option value="Borehole & Water Geophysics">Borehole & Water Drilling Services</option>
+            <option value="Private Schools & Academies">Private Schools & Academies</option>
+            <option value="Restaurants & Catering">Restaurants, Lounges & Catering</option>
+            <option value="Cleaning & Fumigation">Cleaning, Fumigation & Pest Control</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-600 uppercase text-[10px] mb-1">Location / City</label>
+          <select id="filterCity" onchange="applyFilters()" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-medium text-slate-700 focus:outline-none focus:border-brand-green">
+            <option value="all">All Locations in Nigeria</option>
+            <option value="Abuja FCT">Abuja FCT</option>
+            <option value="Lagos (Island / Lekki)">Lagos (Island / Lekki / VI)</option>
+            <option value="Lagos (Mainland)">Lagos (Mainland / Ikeja / Yaba)</option>
+            <option value="Port Harcourt">Port Harcourt (Rivers)</option>
+            <option value="Ibadan">Ibadan (Oyo)</option>
+            <option value="Kano">Kano</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-600 uppercase text-[10px] mb-1">Website Status</label>
+          <select id="filterWebStatus" onchange="applyFilters()" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-medium text-slate-700 focus:outline-none focus:border-brand-green">
+            <option value="all">All Website Statuses</option>
+            <option value="No Website">🔥 No Website Listed (Prime Target)</option>
+            <option value="Social Link Only">📱 Social Media Only (IG/FB)</option>
+            <option value="Outdated / Broken">⚠️ Outdated / Slow Website</option>
+            <option value="Has Website">🌐 Active Website</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 1: LEAD LIST / DIRECTORY -->
+    <div id="listView" class="space-y-3">
+      <div class="flex items-center justify-between text-xs text-slate-500 font-medium px-1">
+        <span>Showing <strong id="resultCount" class="text-slate-900 font-bold">0</strong> qualified businesses</span>
+        <span class="text-[11px] text-slate-400">Click "Pitch" on any lead to preview tailored WhatsApp & Cold Email copy</span>
+      </div>
+
+      <div id="leadCardsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div>
+
+    <!-- VIEW 2: KANBAN PIPELINE BOARD -->
+    <div id="kanbanView" class="hidden overflow-x-auto pb-4">
+      <div class="flex gap-4 min-w-[1050px]">
+        <div class="flex-1 bg-slate-100 rounded-2xl p-3 border border-slate-200 flex flex-col min-h-[500px]">
+          <div class="flex items-center justify-between mb-3 px-1">
+            <h3 class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-slate-400"></span> New Leads
+            </h3>
+            <span id="count-New" class="text-[11px] font-bold bg-white px-2 py-0.5 rounded-full text-slate-600 shadow-sm">0</span>
+          </div>
+          <div id="col-New" class="space-y-2 flex-1"></div>
+        </div>
+
+        <div class="flex-1 bg-slate-100 rounded-2xl p-3 border border-slate-200 flex flex-col min-h-[500px]">
+          <div class="flex items-center justify-between mb-3 px-1">
+            <h3 class="text-xs font-bold text-blue-700 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-blue-500"></span> Pitched (WhatsApp)
+            </h3>
+            <span id="count-Pitched" class="text-[11px] font-bold bg-white px-2 py-0.5 rounded-full text-blue-600 shadow-sm">0</span>
+          </div>
+          <div id="col-Pitched" class="space-y-2 flex-1"></div>
+        </div>
+
+        <div class="flex-1 bg-slate-100 rounded-2xl p-3 border border-slate-200 flex flex-col min-h-[500px]">
+          <div class="flex items-center justify-between mb-3 px-1">
+            <h3 class="text-xs font-bold text-amber-700 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span> Follow-Up
+            </h3>
+            <span id="count-FollowUp" class="text-[11px] font-bold bg-white px-2 py-0.5 rounded-full text-amber-600 shadow-sm">0</span>
+          </div>
+          <div id="col-FollowUp" class="space-y-2 flex-1"></div>
+        </div>
+
+        <div class="flex-1 bg-slate-100 rounded-2xl p-3 border border-slate-200 flex flex-col min-h-[500px]">
+          <div class="flex items-center justify-between mb-3 px-1">
+            <h3 class="text-xs font-bold text-purple-700 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-purple-500"></span> Interested
+            </h3>
+            <span id="count-Interested" class="text-[11px] font-bold bg-white px-2 py-0.5 rounded-full text-purple-600 shadow-sm">0</span>
+          </div>
+          <div id="col-Interested" class="space-y-2 flex-1"></div>
+        </div>
+
+        <div class="flex-1 bg-slate-100 rounded-2xl p-3 border border-slate-200 flex flex-col min-h-[500px]">
+          <div class="flex items-center justify-between mb-3 px-1">
+            <h3 class="text-xs font-bold text-emerald-700 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Won (Closed)
+            </h3>
+            <span id="count-Won" class="text-[11px] font-bold bg-white px-2 py-0.5 rounded-full text-emerald-600 shadow-sm">0</span>
+          </div>
+          <div id="col-Won" class="space-y-2 flex-1"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- PITCH GENERATOR MODAL -->
+  <div id="pitchModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-5 animate-in fade-in zoom-in-95 duration-200">
+      
+      <div class="flex items-start justify-between border-b border-slate-100 pb-4">
+        <div>
+          <span id="modalIndustry" class="text-[10px] font-bold uppercase tracking-wider text-brand-green bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">Industry</span>
+          <h2 id="modalBizName" class="text-xl font-black text-slate-900 mt-1.5">Business Name</h2>
+          <p id="modalMeta" class="text-xs text-slate-500 mt-0.5">Location • Status</p>
+        </div>
+        <button onclick="closePitchModal()" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-xl">
+        <button id="pitchBtnWA" onclick="setPitchFormat('whatsapp')" class="flex-1 py-2 text-xs font-bold rounded-lg bg-white text-emerald-700 shadow-sm flex items-center justify-center gap-1.5 transition-all">
+          <i data-lucide="message-square" class="w-4 h-4"></i> WhatsApp Pitch (Recommended)
+        </button>
+        <button id="pitchBtnEmail" onclick="setPitchFormat('email')" class="flex-1 py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition-all">
+          <i data-lucide="mail" class="w-4 h-4"></i> Cold Email Pitch
+        </button>
+      </div>
+
+      <div>
+        <label class="block font-bold text-slate-700 text-xs mb-1.5">Selected Pitch Strategy / Angle:</label>
+        <select id="pitchAngleSelect" onchange="updatePitchText()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:border-brand-green">
+          <option value="nowebsite">Direct Opportunity (Missing official website on Google)</option>
+          <option value="credibility">Trust & Big Contracts (Showcasing corporate portfolio & tenders)</option>
+          <option value="booking">Instant Inquiries & WhatsApp Automated Booking</option>
+          <option value="google">Local Google Search & SEO Visibility</option>
+        </select>
+      </div>
+
+      <div id="emailSubjectContainer" class="hidden">
+        <label class="block font-bold text-slate-700 text-xs mb-1">Email Subject Line:</label>
+        <input type="text" id="modalEmailSubject" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-800" readonly />
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <label class="font-bold text-slate-700 text-xs">Generated Pitch Copy:</label>
+          <button onclick="copyPitchText()" class="text-xs font-bold text-brand-green hover:underline flex items-center gap-1">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i> <span id="copyLabel">Copy Text</span>
+          </button>
+        </div>
+        <textarea id="modalPitchContent" rows="9" class="w-full p-4 rounded-2xl bg-slate-50 border border-slate-200 font-sans text-xs text-slate-800 leading-relaxed focus:outline-none focus:border-brand-green"></textarea>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 border-t border-slate-100">
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <label class="text-xs font-bold text-slate-600 whitespace-nowrap">Move Lead to:</label>
+          <select id="modalStatusSelect" class="px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-800">
+            <option value="New">New Lead</option>
+            <option value="Pitched">Pitched (Contacted)</option>
+            <option value="FollowUp">Follow-Up Needed</option>
+            <option value="Interested">Interested / In Talks</option>
+            <option value="Won">Deal Closed (Won)</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <button onclick="saveModalStatus()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors">
+            Save Status
+          </button>
+          <a id="modalWALink" href="#" target="_blank" class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs font-bold shadow-md transition-all flex items-center justify-center gap-1.5">
+            <i data-lucide="send" class="w-4 h-4"></i> Launch WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD NEW LEAD MODAL -->
+  <div id="addLeadModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-4 animate-in fade-in zoom-in-95 duration-200">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-black text-lg text-slate-900">Add New Nigerian Lead</h3>
+        <button onclick="closeAddLeadModal()" class="p-1 rounded-lg hover:bg-slate-100 text-slate-400">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="newLeadForm" onsubmit="handleCreateLead(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Business Name *</label>
+          <input type="text" id="newBizName" required placeholder="e.g. Niger Hydro Drilling Services" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-brand-green" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Industry Sector *</label>
+            <select id="newBizIndustry" required class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-medium focus:outline-none focus:border-brand-green">
+              <option value="Borehole & Water Geophysics">Borehole & Water Drilling</option>
+              <option value="Private Schools & Academies">Private Schools & Academies</option>
+              <option value="Restaurants & Catering">Restaurants & Catering</option>
+              <option value="Cleaning & Fumigation">Cleaning & Fumigation</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">City / Location *</label>
+            <select id="newBizCity" required class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-medium focus:outline-none focus:border-brand-green">
+              <option value="Abuja FCT">Abuja FCT</option>
+              <option value="Lagos (Island / Lekki)">Lagos (Island / Lekki)</option>
+              <option value="Lagos (Mainland)">Lagos (Mainland)</option>
+              <option value="Port Harcourt">Port Harcourt</option>
+              <option value="Ibadan">Ibadan</option>
+              <option value="Kano">Kano</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Phone Number (WhatsApp) *</label>
+            <input type="tel" id="newBizPhone" required placeholder="08080000000" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 font-mono focus:outline-none focus:border-brand-green" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Website Status *</label>
+            <select id="newBizWebStatus" required class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-medium focus:outline-none focus:border-brand-green">
+              <option value="No Website">🔥 No Website Found</option>
+              <option value="Social Link Only">📱 Instagram/Facebook Only</option>
+              <option value="Outdated / Broken">⚠️ Outdated Website</option>
+              <option value="Has Website">🌐 Active Website</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Physical Address / Landmark</label>
+          <input type="text" id="newBizAddress" placeholder="e.g. Plot 12, Garki 2, Abuja" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-brand-green" />
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Estimated Pitch Value (₦)</label>
+          <input type="number" id="newBizValue" value="250000" step="25000" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 font-mono focus:outline-none focus:border-brand-green" />
+        </div>
+
+        <div class="pt-2">
+          <button type="submit" class="w-full py-3 rounded-xl bg-brand-green hover:bg-brand-darkgreen text-white font-bold text-xs shadow-md transition-all">
+            Add Lead to CRM
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    const initialLeads = [
+      {
+        id: "lead-1",
+        name: "Dan-Kano Deep Borehole & Geological Services",
+        industry: "Borehole & Water Geophysics",
+        city: "Abuja FCT",
+        address: "Plot 44, Cadastral Zone, Jabi, Abuja",
+        phone: "08034567890",
+        webStatus: "No Website",
+        rating: "4.6 (18 reviews)",
+        dealValue: 350000,
+        status: "New",
+        notes: "Strong Google reviews for industrial water drilling, but zero website link on Maps."
+      },
+      {
+        id: "lead-2",
+        name: "Gracefield International British Academy",
+        industry: "Private Schools & Academies",
+        city: "Lagos (Island / Lekki)",
+        address: "Admiralty Way, Lekki Phase 1, Lagos",
+        phone: "08123456789",
+        webStatus: "Social Link Only",
+        rating: "4.8 (27 reviews)",
+        dealValue: 500000,
+        status: "New",
+        notes: "Only uses an Instagram link. Needs online student admissions portal and prospectus."
+      },
+      {
+        id: "lead-3",
+        name: "Buka Royale Charcoal Grills & Lounge",
+        industry: "Restaurants & Catering",
+        city: "Abuja FCT",
+        address: "Adetokunbo Ademola Crescent, Wuse 2, Abuja",
+        phone: "08091234567",
+        webStatus: "No Website",
+        rating: "4.4 (84 reviews)",
+        dealValue: 200000,
+        status: "New",
+        notes: "High foot traffic lounge with no digital menu, reservation system or website."
+      },
+      {
+        id: "lead-4",
+        name: "Apex Clean & Environmental Fumigators",
+        industry: "Cleaning & Fumigation",
+        city: "Lagos (Mainland)",
+        address: "14 Allen Avenue, Ikeja, Lagos",
+        phone: "07089876543",
+        webStatus: "No Website",
+        rating: "4.7 (14 reviews)",
+        dealValue: 250000,
+        status: "New",
+        notes: "Only listed with a phone number. Needs automated booking form for offices and homes."
+      },
+      {
+        id: "lead-5",
+        name: "Rivers Subsurface Geophysics & Borehole Rig Ltd",
+        industry: "Borehole & Water Geophysics",
+        city: "Port Harcourt",
+        address: "Trans Amadi Industrial Layout, Port Harcourt",
+        phone: "08055551234",
+        webStatus: "No Website",
+        rating: "4.5 (9 reviews)",
+        dealValue: 400000,
+        status: "Pitched",
+        notes: "Pitched corporate water engineering portfolio site via WhatsApp."
+      },
+      {
+        id: "lead-6",
+        name: "Crown Heights Montessori Nursery & Primary",
+        industry: "Private Schools & Academies",
+        city: "Abuja FCT",
+        address: "Sector Centre, Gwarinpa, Abuja",
+        phone: "08022223344",
+        webStatus: "Outdated / Broken",
+        rating: "4.9 (31 reviews)",
+        dealValue: 450000,
+        status: "FollowUp",
+        notes: "Old non-responsive site from 2017. Headmistress requested WhatsApp breakdown."
+      },
+      {
+        id: "lead-7",
+        name: "Suya Republic Bistro & Event Catering",
+        industry: "Restaurants & Catering",
+        city: "Lagos (Island / Lekki)",
+        address: "Victoria Island, Lagos",
+        phone: "09033334455",
+        webStatus: "Social Link Only",
+        rating: "4.3 (65 reviews)",
+        dealValue: 220000,
+        status: "New",
+        notes: "Relies 100% on WhatsApp DM for bulk party platter orders. Needs digital catalog."
+      },
+      {
+        id: "lead-8",
+        name: "Sanitex Commercial Pest Exterminators",
+        industry: "Cleaning & Fumigation",
+        city: "Abuja FCT",
+        address: "Plot 88, Central Business District, Abuja",
+        phone: "08077778899",
+        webStatus: "No Website",
+        rating: "4.6 (19 reviews)",
+        dealValue: 280000,
+        status: "Interested",
+        notes: "Wants quotes for corporate facility cleaning pitch deck and landing page."
+      },
+      {
+        id: "lead-9",
+        name: "Solid Rock Boreholes & Hydro-Geotech",
+        industry: "Borehole & Water Geophysics",
+        city: "Ibadan",
+        address: "Ring Road, Challenge, Ibadan, Oyo State",
+        phone: "08061112233",
+        webStatus: "No Website",
+        rating: "4.5 (12 reviews)",
+        dealValue: 300000,
+        status: "New",
+        notes: "Well-established driller in Ibadan with no digital footprint outside Google Maps."
+      },
+      {
+        id: "lead-10",
+        name: "Prime Heritage College & High School",
+        industry: "Private Schools & Academies",
+        city: "Lagos (Mainland)",
+        address: "Yaba Tech Road, Yaba, Lagos",
+        phone: "08149998877",
+        webStatus: "No Website",
+        rating: "4.7 (42 reviews)",
+        dealValue: 550000,
+        status: "New",
+        notes: "Top rated private high school. Parents constantly ask for online result checking."
+      },
+      {
+        id: "lead-11",
+        name: "Ocean Pot Seafood & Palmwine Lounge",
+        industry: "Restaurants & Catering",
+        city: "Port Harcourt",
+        address: "GRA Phase 2, Port Harcourt",
+        phone: "08031239876",
+        webStatus: "No Website",
+        rating: "4.8 (110 reviews)",
+        dealValue: 250000,
+        status: "New",
+        notes: "Extremely popular PH restaurant. Needs a mobile-friendly menu & reservations."
+      },
+      {
+        id: "lead-12",
+        name: "Kano Sparkle Janitorial & Fumigation Ltd",
+        industry: "Cleaning & Fumigation",
+        city: "Kano",
+        address: "Bompai Road, Industrial Area, Kano",
+        phone: "08023451122",
+        webStatus: "Social Link Only",
+        rating: "4.4 (8 reviews)",
+        dealValue: 300000,
+        status: "New",
+        notes: "Provides post-construction industrial warehouse fumigation in Kano."
+      }
+    ];
+
+    let leads = JSON.parse(localStorage.getItem('naija_leads_db')) || initialLeads;
+    let currentSelectedLead = null;
+    let currentPitchFormat = 'whatsapp';
+
+    function saveState() {
+      localStorage.setItem('naija_leads_db', JSON.stringify(leads));
+      updateStats();
+    }
+
+    function resetSampleData() {
+      if (confirm('Reset to standard Nigerian lead sample database?')) {
+        leads = [...initialLeads];
+        saveState();
+        applyFilters();
+      }
+    }
+
+    function formatWhatsAppNumber(phone) {
+      let clean = phone.replace(/[^0-9]/g, '');
+      if (clean.startsWith('0')) {
+        return '234' + clean.substring(1);
+      }
+      if (clean.startsWith('234')) {
+        return clean;
+      }
+      return '234' + clean;
+    }
+
+    const pitchTemplates = {
+      'Borehole & Water Geophysics': {
+        nowebsite: (lead) => `Good day, Sir/Ma at ${lead.name}.\n\nI came across your borehole and drilling services on Google Maps in ${lead.city} and saw your positive client reviews.\n\nHowever, I noticed your business does not have an official website listed on your Google profile. When estates, factories, and corporate clients search for borehole engineers in ${lead.city}, they look for an official site showcasing your drilling rigs, geological surveys, and past projects before awarding high-ticket contracts.\n\nWe develop clean, professional websites specifically for drilling and geophysics contractors with direct WhatsApp quote request forms.\n\nWould you be open to seeing a 2-minute preview design we drafted for ${lead.name}?`,
+        credibility: (lead) => `Hello Management of ${lead.name},\n\nWhen government tenders and real estate developers hire borehole drillers, having a verified company website with your machinery specs, hydrogeological portfolio, and client references is what wins the contract over informal competitors.\n\nWe specialize in building authoritative websites for engineering and borehole companies in Nigeria.\n\nCan I send you a quick sample of how ${lead.name}'s corporate portfolio site could look?`,
+        booking: (lead) => `Good day ${lead.name} team,\n\nDid you know you can receive automated site inspection bookings directly to your WhatsApp?\n\nWe build streamlined, mobile-responsive web pages for borehole drillers in Nigeria that let clients input their location, estimated depth, and water needs, landing straight in your WhatsApp inbox.\n\nLet me know if you would like a quick demo.`,
+        google: (lead) => `Hello ${lead.name},\n\nWe noticed your borehole drilling business has strong local ratings in ${lead.city}, but you are missing out on the #1 Google search ranking because there is no linked domain.\n\nAdding an optimized website can double your monthly direct client inquiries from people searching for 'borehole drilling in ${lead.city}'.\n\nI would love to share a free quick audit with you.`
+      },
+      'Private Schools & Academies': {
+        nowebsite: (lead) => `Good day, respected School Administrator of ${lead.name}.\n\nI was reviewing top-rated private schools in ${lead.city} and saw your wonderful reputation on Google.\n\nHowever, I noticed that ${lead.name} does not have a dedicated official website where prospective parents can inspect your curriculum, facilities, academic calendar, and admission procedures.\n\nParents today search online first before choosing a school for their children. We build modern, elegant school websites with online admission inquiry portals.\n\nMay I share a brief preview of what we can set up for ${lead.name}?`,
+        credibility: (lead) => `Dear School Principal / Management at ${lead.name},\n\nAn impressive school website is the single most powerful statement of credibility and modern standards for parents evaluating schools in ${lead.city}.\n\nWe develop secure, mobile-friendly websites for Nigerian private academies featuring virtual photo tours, school anthem, admission downloads, and parent newsletters.\n\nWould you be open to reviewing a design concept tailored for ${lead.name}?`,
+        booking: (lead) => `Hello ${lead.name} Admissions Desk,\n\nWith the upcoming academic term, how are you handling new student admission inquiries?\n\nWe design school websites with integrated WhatsApp admissions forms that allow parents to register interest, download prospectus brochures, and message your admissions office in seconds.\n\nLet us know if you would like to see a live working demo!`,
+        google: (lead) => `Good day ${lead.name},\n\nWhen parents search 'best schools in ${lead.city}' on Google, schools with fast, official websites always capture the enrollment inquiries first.\n\nWe can help ${lead.name} rank prominently with an official modern school website.\n\nCan I share some examples of schools we have designed for?`
+      },
+      'Restaurants & Catering': {
+        nowebsite: (lead) => `Hello Team ${lead.name}!\n\nI came across your restaurant in ${lead.city} on Google Maps—your food photos and reviews look fantastic!\n\nHowever, I noticed you do not have an official website or digital menu link on your Google listing. Customers searching on their phones cannot quickly view your food prices or place party orders.\n\nWe build sleek, mobile-first restaurant websites with instant digital menus and direct WhatsApp table reservation/order buttons.\n\nCan I send you a 1-minute demo link of what we can set up for ${lead.name}?`,
+        credibility: (lead) => `Hi ${lead.name},\n\nFor corporate catering, outdoor events, and high-end dining in ${lead.city}, clients look for an official website with a polished catering deck and photo gallery.\n\nWe create premium restaurant and lounge websites that make your venue look world-class and attract corporate bookings.\n\nWould you like to see a sample restaurant concept?`,
+        booking: (lead) => `Good day ${lead.name},\n\nMake it effortless for customers in ${lead.city} to order food platters and reserve VIP tables directly via your own website to your WhatsApp.\n\nNo high third-party commissions—just direct customer orders on your own branded page.\n\nLet me know if you would like a quick test link!`,
+        google: (lead) => `Hello ${lead.name},\n\nPeople in ${lead.city} search for 'best food / restaurants near me' every evening. Linking a fast, responsive website to your Google profile will immediately boost your walk-in and delivery traffic.\n\nWould love to show you a quick layout we created for you.`
+      },
+      'Cleaning & Fumigation': {
+        nowebsite: (lead) => `Good day, Management of ${lead.name}.\n\nI was looking up professional fumigation and cleaning services in ${lead.city} and noticed your Google profile.\n\nYou have great ratings, but no official website linked. When corporate facilities, banks, and residential estates search for commercial cleaning or pest control, having an official company website is necessary for them to request a formal quotation.\n\nWe build high-converting websites for cleaning & fumigation companies featuring instant WhatsApp quote calculators.\n\nCould I send you a quick preview we prepared for ${lead.name}?`,
+        credibility: (lead) => `Hello ${lead.name},\n\nTo close large commercial cleaning contracts with offices and facility managers across ${lead.city}, a professional corporate website with safety standards, service checklists, and client logos makes all the difference.\n\nWe build professional environmental services websites tailored for Nigerian service providers.\n\nMay I share a brief sample with you?`,
+        booking: (lead) => `Good day ${lead.name} team,\n\nWe help cleaning and pest control services in Nigeria automate their service requests. A homeowner or business can select their property type (e.g. 3-bedroom flat or warehouse) and send the inspection request straight to your WhatsApp.\n\nLet me know if you would like to see a quick 2-minute demo.`,
+        google: (lead) => `Hello ${lead.name},\n\nRank #1 when customers search 'fumigation services in ${lead.city}' or 'office cleaning company'. Having an official, fast-loading website can dramatically increase your weekly corporate inquiries.\n\nWould you like a free review of how your business can rank higher?`
+      }
+    };
+
+    function switchView(view) {
+      const listV = document.getElementById('listView');
+      const kanbanV = document.getElementById('kanbanView');
+      const listBtn = document.getElementById('tabListBtn');
+      const kanbanBtn = document.getElementById('tabKanbanBtn');
+
+      if (view === 'list') {
+        listV.classList.remove('hidden');
+        kanbanV.classList.add('hidden');
+        listBtn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white shadow-sm flex items-center gap-1.5 transition-all';
+        kanbanBtn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center gap-1.5 transition-all';
+      } else {
+        listV.classList.add('hidden');
+        kanbanV.classList.remove('hidden');
+        kanbanBtn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white shadow-sm flex items-center gap-1.5 transition-all';
+        listBtn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center gap-1.5 transition-all';
+        renderKanban();
+      }
+    }
+
+    function applyFilters() {
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      const industry = document.getElementById('filterIndustry').value;
+      const city = document.getElementById('filterCity').value;
+      const webStatus = document.getElementById('filterWebStatus').value;
+
+      const filtered = leads.filter(item => {
+        const matchesSearch = item.name.toLowerCase().includes(search) || 
+                              item.address.toLowerCase().includes(search) || 
+                              item.phone.includes(search) ||
+                              item.notes.toLowerCase().includes(search);
+        const matchesIndustry = industry === 'all' || item.industry === industry;
+        const matchesCity = city === 'all' || item.city === city;
+        const matchesWeb = webStatus === 'all' || item.webStatus === webStatus;
+
+        return matchesSearch && matchesIndustry && matchesCity && matchesWeb;
+      });
+
+      renderLeadList(filtered);
+      renderKanban();
+      updateStats();
+    }
+
+    function renderLeadList(items) {
+      document.getElementById('resultCount').textContent = items.length;
+      const container = document.getElementById('leadCardsContainer');
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full py-16 text-center space-y-3 bg-white rounded-2xl border border-slate-200">
+            <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
+              <i data-lucide="inbox" class="w-6 h-6"></i>
+            </div>
+            <h4 class="text-sm font-bold text-slate-700">No matching leads found</h4>
+            <p class="text-xs text-slate-500 max-w-sm mx-auto">Try adjusting your filter settings or search terms, or add a new lead manually.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = items.map(l => {
+        let webBadge = '';
+        if (l.webStatus === 'No Website') {
+          webBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-200 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span> No Website</span>`;
+        } else if (l.webStatus === 'Social Link Only') {
+          webBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">📱 Social Only</span>`;
+        } else if (l.webStatus === 'Outdated / Broken') {
+          webBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 border border-orange-200">⚠️ Outdated</span>`;
+        } else {
+          webBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">🌐 Has Site</span>`;
+        }
+
+        let statusBadge = '';
+        if (l.status === 'Won') statusBadge = '<span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">Deal Won</span>';
+        else if (l.status === 'Pitched') statusBadge = '<span class="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded">Pitched</span>';
+        else if (l.status === 'Interested') statusBadge = '<span class="text-[10px] font-bold text-purple-600 bg-purple-50 px-2 py-0.5 rounded">Interested</span>';
+        else if (l.status === 'FollowUp') statusBadge = '<span class="text-[10px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded">Follow-Up</span>';
+        else statusBadge = '<span class="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">New</span>';
+
+        return `
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">${l.city}</span>
+                <div class="flex items-center gap-1.5">
+                  ${webBadge}
+                  ${statusBadge}
+                </div>
+              </div>
+
+              <h4 class="font-black text-sm text-slate-900 group-hover:text-brand-green transition-colors leading-snug mb-1">
+                ${l.name}
+              </h4>
+              
+              <div class="flex items-center gap-1.5 text-xs text-slate-500 mb-3">
+                <span class="font-medium text-slate-700">${l.industry}</span>
+                <span>•</span>
+                <span class="text-amber-500 flex items-center gap-0.5 font-bold text-[11px]">★ ${l.rating}</span>
+              </div>
+
+              <div class="space-y-1.5 text-xs text-slate-600 border-t border-slate-100 pt-3 mb-3">
+                <div class="flex items-start gap-2">
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5"></i>
+                  <span class="text-[11px] truncate">${l.address}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <i data-lucide="phone" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+                  <span class="text-[11px] font-mono">${l.phone}</span>
+                </div>
+                <p class="text-[11px] text-slate-500 italic bg-slate-50 p-2 rounded-xl mt-2">"${l.notes}"</p>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+              <div class="text-xs font-bold text-slate-900">
+                <span class="text-[10px] text-slate-400 block font-normal">Target Pitch</span>
+                ₦${Number(l.dealValue).toLocaleString()}
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button onclick="openPitchModal('${l.id}')" class="px-3 py-1.5 rounded-xl bg-brand-green hover:bg-brand-darkgreen text-white text-xs font-bold shadow-sm transition-all flex items-center gap-1.5">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Pitch
+                </button>
+                <a href="https://wa.me/${formatWhatsAppNumber(l.phone)}" target="_blank" class="p-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs transition-colors" title="Direct WhatsApp">
+                  <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function renderKanban() {
+      const cols = {
+        'New': document.getElementById('col-New'),
+        'Pitched': document.getElementById('col-Pitched'),
+        'FollowUp': document.getElementById('col-FollowUp'),
+        'Interested': document.getElementById('col-Interested'),
+        'Won': document.getElementById('col-Won')
+      };
+
+      const counts = { 'New': 0, 'Pitched': 0, 'FollowUp': 0, 'Interested': 0, 'Won': 0 };
+
+      Object.keys(cols).forEach(k => { if (cols[k]) cols[k].innerHTML = ''; });
+
+      leads.forEach(lead => {
+        const colKey = cols[lead.status] ? lead.status : 'New';
+        counts[colKey]++;
+
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-xl p-3 border border-slate-200 shadow-sm hover:shadow transition-all space-y-2';
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-1">
+            <span class="text-[9px] font-bold text-slate-400 uppercase">${lead.city}</span>
+            <span class="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">₦${(lead.dealValue/1000).toFixed(0)}k</span>
+          </div>
+          <h5 class="text-xs font-bold text-slate-900 leading-snug">${lead.name}</h5>
+          <p class="text-[10px] text-slate-500 truncate">${lead.industry}</p>
+          <div class="flex items-center justify-between pt-1 border-t border-slate-100 text-[10px]">
+            <button onclick="openPitchModal('${lead.id}')" class="text-brand-green hover:underline font-bold">Open Pitch</button>
+            <select onchange="moveLeadStatus('${lead.id}', this.value)" class="bg-slate-50 border border-slate-200 text-[10px] rounded px-1.5 py-0.5 text-slate-600 font-semibold">
+              <option value="New" ${lead.status==='New'?'selected':''}>New</option>
+              <option value="Pitched" ${lead.status==='Pitched'?'selected':''}>Pitched</option>
+              <option value="FollowUp" ${lead.status==='FollowUp'?'selected':''}>Follow-Up</option>
+              <option value="Interested" ${lead.status==='Interested'?'selected':''}>Interested</option>
+              <option value="Won" ${lead.status==='Won'?'selected':''}>Won</option>
+            </select>
+          </div>
+        `;
+        if (cols[colKey]) cols[colKey].appendChild(card);
+      });
+
+      Object.keys(counts).forEach(k => {
+        const counterEl = document.getElementById('count-' + k);
+        if (counterEl) counterEl.textContent = counts[k];
+      });
+    }
+
+    function moveLeadStatus(id, newStatus) {
+      const lead = leads.find(l => l.id === id);
+      if (lead) {
+        lead.status = newStatus;
+        saveState();
+        applyFilters();
+      }
+    }
+
+    function updateStats() {
+      document.getElementById('statTotal').textContent = leads.length;
+      document.getElementById('statNoWeb').textContent = leads.filter(l => l.webStatus === 'No Website').length;
+      document.getElementById('statPitched').textContent = leads.filter(l => l.status === 'Pitched' || l.status === 'Interested' || l.status === 'Won').length;
+
+      const totalVal = leads.reduce((sum, l) => sum + (Number(l.dealValue) || 0), 0);
+      document.getElementById('statPipeline').textContent = '₦' + totalVal.toLocaleString();
+    }
+
+    function openPitchModal(leadId) {
+      currentSelectedLead = leads.find(l => l.id === leadId);
+      if (!currentSelectedLead) return;
+
+      document.getElementById('modalBizName').textContent = currentSelectedLead.name;
+      document.getElementById('modalIndustry').textContent = currentSelectedLead.industry;
+      document.getElementById('modalMeta').textContent = `${currentSelectedLead.city} • ${currentSelectedLead.webStatus} • Tel: ${currentSelectedLead.phone}`;
+      document.getElementById('modalStatusSelect').value = currentSelectedLead.status;
+
+      updatePitchText();
+      document.getElementById('pitchModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closePitchModal() {
+      document.getElementById('pitchModal').classList.add('hidden');
+    }
+
+    function setPitchFormat(fmt) {
+      currentPitchFormat = fmt;
+      const btnWA = document.getElementById('pitchBtnWA');
+      const btnEmail = document.getElementById('pitchBtnEmail');
+      const subjCont = document.getElementById('emailSubjectContainer');
+
+      if (fmt === 'whatsapp') {
+        btnWA.className = 'flex-1 py-2 text-xs font-bold rounded-lg bg-white text-emerald-700 shadow-sm flex items-center justify-center gap-1.5 transition-all';
+        btnEmail.className = 'flex-1 py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition-all';
+        subjCont.classList.add('hidden');
+      } else {
+        btnEmail.className = 'flex-1 py-2 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm flex items-center justify-center gap-1.5 transition-all';
+        btnWA.className = 'flex-1 py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition-all';
+        subjCont.classList.remove('hidden');
+      }
+      updatePitchText();
+    }
+
+    function updatePitchText() {
+      if (!currentSelectedLead) return;
+      const angle = document.getElementById('pitchAngleSelect').value;
+      const sectorTemplates = pitchTemplates[currentSelectedLead.industry] || pitchTemplates['Borehole & Water Geophysics'];
+      const textGenerator = sectorTemplates[angle] || sectorTemplates['nowebsite'];
+      const body = textGenerator(currentSelectedLead);
+
+      const textarea = document.getElementById('modalPitchContent');
+      textarea.value = body;
+
+      document.getElementById('modalEmailSubject').value = `Quick question regarding ${currentSelectedLead.name}'s online presence in ${currentSelectedLead.city}`;
+
+      const cleanPhone = formatWhatsAppNumber(currentSelectedLead.phone);
+      const encodedMsg = encodeURIComponent(body);
+      const waLink = document.getElementById('modalWALink');
+      waLink.href = `https://wa.me/${cleanPhone}?text=${encodedMsg}`;
+    }
+
+    function copyPitchText() {
+      const text = document.getElementById('modalPitchContent').value;
+      navigator.clipboard.writeText(text);
+      const label = document.getElementById('copyLabel');
+      label.textContent = 'Copied!';
+      setTimeout(() => { label.textContent = 'Copy Text'; }, 2000);
+    }
+
+    function saveModalStatus() {
+      if (!currentSelectedLead) return;
+      const newStatus = document.getElementById('modalStatusSelect').value;
+      currentSelectedLead.status = newStatus;
+      saveState();
+      applyFilters();
+      closePitchModal();
+    }
+
+    function openAddLeadModal() {
+      document.getElementById('addLeadModal').classList.remove('hidden');
+    }
+
+    function closeAddLeadModal() {
+      document.getElementById('addLeadModal').classList.add('hidden');
+    }
+
+    function handleCreateLead(e) {
+      e.preventDefault();
+      const newL = {
+        id: 'lead-' + Date.now(),
+        name: document.getElementById('newBizName').value,
+        industry: document.getElementById('newBizIndustry').value,
+        city: document.getElementById('newBizCity').value,
+        phone: document.getElementById('newBizPhone').value,
+        webStatus: document.getElementById('newBizWebStatus').value,
+        address: document.getElementById('newBizAddress').value || 'Nigeria',
+        rating: '4.5 (New)',
+        dealValue: Number(document.getElementById('newBizValue').value) || 250000,
+        status: 'New',
+        notes: 'Manually logged prospect.'
+      };
+
+      leads.unshift(newL);
+      saveState();
+      applyFilters();
+      closeAddLeadModal();
+      document.getElementById('newLeadForm').reset();
+    }
+
+    function exportLeadsJSON() {
+      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(leads, null, 2));
+      const a = document.createElement('a');
+      a.setAttribute('href', dataStr);
+      a.setAttribute('download', 'naija_leads_export.json');
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    applyFilters();
+  </script>
+</body>
+</html>
