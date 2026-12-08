@@ -203,7 +203,7 @@ window.lucide = {
             </div>
             <h3 class="font-extrabold text-sm text-white">Method 1: 1-Click Browser Bot</h3>
             <p class="text-[11px] text-slate-300 mt-1 leading-relaxed">
-              Run this automated script on Google Maps. It auto-scrolls, finds listings with phone numbers and <strong>no website</strong>, and streams them directly into Smart Leads in real time.
+              Run this script on a Google Maps search. It scrolls the results, collects each business, flags the ones with <strong>no website</strong>, and gives you a one-click copy to paste into Method 3.
             </p>
           </div>
 
@@ -275,14 +275,14 @@ window.lucide = {
       <div id="botInstructionsBox" class="bg-slate-950/80 rounded-2xl p-4 border border-slate-800 text-xs text-slate-300 space-y-2">
         <div class="flex items-center justify-between font-bold text-slate-200">
           <span class="flex items-center gap-2"><i data-lucide="terminal" class="w-4 h-4 text-emerald-400"></i> How the automated scraper bot works:</span>
-          <span class="text-[10px] text-emerald-400 font-mono">100% Client-Side • No API Key Needed</span>
+          <span class="text-[10px] text-emerald-400 font-mono">Runs in your browser • No API key needed</span>
         </div>
         <ol class="list-decimal list-inside space-y-1 text-[11px] text-slate-400">
           <li>Click <strong class="text-white">"Copy Maps Scraper Script"</strong> above.</li>
-          <li>Open Google Maps and search for your target term (e.g., <em>industrial calibration companies Port Harcourt</em>).</li>
-          <li>Press <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700 text-[10px]">F12</kbd> (or Right Click → Inspect → Console tab).</li>
-          <li>Paste the script and press <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700 text-[10px]">Enter</kbd>.</li>
-          <li>The bot automatically scrolls through listings, filters out businesses that already have websites, extracts Nigerian phone numbers, and streams the verified leads straight into this Smart Leads dashboard!</li>
+          <li>Open Google Maps on a computer and search your target (e.g., <em>industrial calibration companies Port Harcourt</em>) so the results list shows on the left.</li>
+          <li>Press <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700 text-[10px]">F12</kbd> (or Right Click → Inspect → Console tab). If Chrome warns about pasting, type <code class="text-emerald-300">allow pasting</code> and press Enter first.</li>
+          <li>Paste the script and press <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700 text-[10px]">Enter</kbd>. Wait up to a minute while it scrolls.</li>
+          <li>A green results box appears on the Maps page. Click <strong class="text-white">"Copy no-website"</strong>, come back here, paste into <strong class="text-white">Method 3</strong>, and click <strong class="text-white">Parse &amp; Ingest Leads</strong>.</li>
         </ol>
       </div>
     </section>
@@ -792,81 +792,47 @@ window.lucide = {
       document.getElementById('scraperPasteInput').value = '';
     }
 
-    // THE 1-CLICK BROWSER BOT SCRAPER SCRIPT
-    function copyScraperBotScript() {
-      const botScript = `
-(() => {
-  console.log("%c[Smart Leads Scraper Bot] Initializing Google Maps Harvester...", "color: #008751; font-weight: bold; font-size: 14px;");
-  
-  const extracted = [];
-  const feed = document.querySelector('div[role="feed"]') || document.querySelector('div[aria-label*="Results"]') || document.body;
-  const cards = document.querySelectorAll('div[role="article"], div[jsaction*="mouseover"], a[href*="/maps/place/"]');
-  
-  cards.forEach(card => {
-    try {
-      const text = card.innerText || '';
-      const lines = text.split(/?
-/).map(s => s.trim()).filter(Boolean);
-      if (lines.length < 2) return;
-      
-      const name = lines[0];
-      if (!name || name.includes('Results') || name.includes('Sponsored')) return;
-      
-      const phoneMatch = text.match(/(?:\+?234|0)[789][01]\d[\s-]?\d{3}[\s-]?\d{4}/);
-      const phone = phoneMatch ? phoneMatch[0] : '';
-      
-      const ratingMatch = text.match(/([1-5]\.[0-9])\s*\(?(\d+)?\)?/);
-      const rating = ratingMatch ? ratingMatch[1] + (ratingMatch[2] ? ' (' + ratingMatch[2] + ' reviews)' : '') : 'Verified';
-      
-      const hasWebsiteBtn = !!card.querySelector('a[data-value="Website"], button[data-tooltip*="website"], a[aria-label*="website"]');
-      
-      extracted.push({
-        name: name,
-        phone: phone,
-        rating: rating,
-        address: lines[2] || '',
-        category: lines[1] || '',
-        hasWebsite: hasWebsiteBtn
-      });
-    } catch(err) {}
-  });
-
-  // Deduplicate
-  const unique = [];
-  const seen = new Set();
-  extracted.forEach(item => {
-    if (item.name && !seen.has(item.name.toLowerCase())) {
-      seen.add(item.name.toLowerCase());
-      unique.push(item);
+    // THE MAPS SCRAPER SCRIPT (kept as plain text in #mapsBotSource so nothing gets mangled)
+    function getBotScript() {
+      return document.getElementById('mapsBotSource').textContent.trim();
     }
-  });
 
-  console.log(\`%c[Smart Leads] Scraped \${unique.length} listings. Broadcasting to Smart Leads tab...\`, "color: #008751; font-weight: bold;");
-
-  // Broadcast to Smart Leads Tab via BroadcastChannel & LocalStorage
-  try {
-    const bc = new BroadcastChannel('smart_leads_channel');
-    bc.postMessage({ type: 'NEW_SCRAPED_LEADS', leads: unique });
-  } catch(e) {}
-
-  localStorage.setItem('smart_leads_incoming_leads', JSON.stringify(unique));
-
-  // Also copy to clipboard for convenience
-  const jsonStr = JSON.stringify(unique, null, 2);
-  navigator.clipboard.writeText(jsonStr).then(() => {
-    alert(\`Smart Leads Harvester: Successfully scraped \${unique.length} businesses!\n\nLeads have been transmitted to your Smart Leads tab and copied to your clipboard.\`);
-  }).catch(() => {
-    console.log("Leads JSON:", jsonStr);
-    alert(\`Scraped \${unique.length} businesses! Transmitted to Smart Leads.\`);
-  });
-})();
-      `.trim();
-
-      navigator.clipboard.writeText(botScript).then(() => {
+    function copyScraperBotScript() {
+      const script = getBotScript();
+      const done = () => {
         const btn = document.getElementById('btnCopyBotText');
         btn.textContent = '✓ Script Copied to Clipboard!';
         setTimeout(() => { btn.textContent = 'Copy Maps Scraper Script'; }, 3000);
-      });
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(script).then(done).catch(() => openBotScriptModal());
+      } else {
+        openBotScriptModal();
+      }
+    }
+
+    function openBotScriptModal() {
+      const area = document.getElementById('botScriptArea');
+      area.value = getBotScript();
+      document.getElementById('botScriptModal').classList.remove('hidden');
+      area.focus();
+      area.select();
+    }
+
+    function copyFromBotModal() {
+      const area = document.getElementById('botScriptArea');
+      area.focus();
+      area.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.getElementById('botModalStatus').textContent = ok
+        ? '✓ Copied. Now paste it into the Google Maps console.'
+        : 'Press Ctrl+C (or Cmd+C) to copy the selected script.';
+    }
+
+    function closeBotScriptModal() {
+      document.getElementById('botScriptModal').classList.add('hidden');
+      document.getElementById('botModalStatus').textContent = '';
     }
 
     // HIGH-CONVERTING B2B PITCH TEMPLATES FOR NIGERIAN SECTORS
@@ -1448,5 +1414,120 @@ Can I send you a quick design sample for ${lead.name}?`
     // Initialize display
     applyFilters();
   </script>
+  <!-- Google Maps scraper script source (plain text, copied by the "Copy Maps Scraper Script" button) -->
+  <script type="text/plain" id="mapsBotSource">
+(async () => {
+  const say = (m) => console.log('%c[Smart Leads] ' + m, 'color:#008751;font-weight:bold');
+  const feed = document.querySelector('div[role="feed"]');
+  if (!feed) {
+    alert('Smart Leads: no results list found.\n\nSearch Google Maps for a business type first (for example "NDT companies in Port Harcourt") so the list of results shows on the left, then run this script again.');
+    return;
+  }
+
+  // 1. Scroll the results list until Google stops loading more (max ~60 seconds)
+  say('Scrolling the results list... keep this tab open.');
+  let lastCount = 0, still = 0;
+  for (let i = 0; i < 40; i++) {
+    feed.scrollTop = feed.scrollHeight;
+    await new Promise((r) => setTimeout(r, 1500));
+    const count = feed.querySelectorAll('a[href*="/maps/place/"]').length;
+    if (/end of the list/i.test(feed.innerText)) break;
+    if (count === lastCount) { if (++still >= 3) break; } else { still = 0; lastCount = count; }
+  }
+
+  // 2. Read every listing card
+  const phoneRe = /(?:\+?234[\s-]?|\b0)[789][01]\d[\s-]?\d{3}[\s-]?\d{4}/;
+  const ratingRe = /([1-5][.,]\d)\s*\(([\d.,]+K?)\)/;
+  const seen = new Set();
+  const leads = [];
+  feed.querySelectorAll('a[href*="/maps/place/"]').forEach((a) => {
+    const name = (a.getAttribute('aria-label') || '').trim();
+    if (!name || seen.has(name.toLowerCase())) return;
+    const card = a.closest('[jsaction*="mouseover"]') || a.parentElement;
+    if (!card) return;
+    const text = card.innerText || '';
+    if (/\bSponsored\b/.test(text)) return;
+    seen.add(name.toLowerCase());
+
+    const lines = text.split('\n').map((s) => s.trim()).filter(Boolean);
+    const infoLine = lines.find((l) => l.includes('·') && !ratingRe.test(l)) || '';
+    const parts = infoLine.split('·').map((s) => s.trim()).filter(Boolean);
+    const phone = (text.match(phoneRe) || [''])[0];
+    const r = text.match(ratingRe);
+    const websiteLink = [...card.querySelectorAll('a[href^="http"]')].find((x) => !/(^|\.)google\./i.test(x.hostname));
+
+    leads.push({
+      name,
+      category: parts[0] || '',
+      address: parts.length > 1 ? parts[parts.length - 1] : '',
+      phone,
+      rating: r ? r[1] + ' (' + r[2] + ' reviews)' : 'No rating shown',
+      hasWebsite: !!websiteLink,
+      website: websiteLink ? websiteLink.href : '',
+      mapsUrl: a.href.split('?')[0]
+    });
+  });
+
+  const noSite = leads.filter((l) => !l.hasWebsite);
+  say('Found ' + leads.length + ' businesses, ' + noSite.length + ' without a website.');
+  console.log(leads);
+
+  // 3. Show a results box on the Maps page with copy buttons
+  document.getElementById('smart-leads-box')?.remove();
+  const box = document.createElement('div');
+  box.id = 'smart-leads-box';
+  box.style.cssText = 'position:fixed;top:16px;right:16px;z-index:2147483647;width:360px;max-width:92vw;background:#0F172A;color:#fff;border-radius:16px;padding:16px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.45)';
+  const title = document.createElement('div');
+  title.style.cssText = 'font-weight:800;font-size:15px;margin-bottom:4px';
+  title.textContent = 'Smart Leads: ' + leads.length + ' businesses found';
+  const info = document.createElement('div');
+  info.style.cssText = 'color:#94A3B8;margin-bottom:10px';
+  info.textContent = noSite.length + ' have no website, ' + leads.filter((l) => l.phone).length + ' show a phone number. Copy, then paste into Smart Leads (Method 3) and click Parse & Ingest Leads.';
+  const area = document.createElement('textarea');
+  area.readOnly = true;
+  area.style.cssText = 'width:100%;height:120px;background:#020617;color:#A7F3D0;border:1px solid #334155;border-radius:10px;padding:8px;font:11px monospace;box-sizing:border-box';
+  area.value = JSON.stringify(noSite, null, 2);
+  const status = document.createElement('div');
+  status.style.cssText = 'color:#34D399;min-height:18px;margin-top:6px;font-weight:600';
+  const copy = async (list, label) => {
+    area.value = JSON.stringify(list, null, 2);
+    try { await navigator.clipboard.writeText(area.value); }
+    catch (e) { area.focus(); area.select(); document.execCommand('copy'); }
+    status.textContent = 'Copied ' + list.length + ' ' + label + '. Now paste into Smart Leads.';
+  };
+  const mkBtn = (label, bg, fn) => {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.style.cssText = 'flex:1;padding:9px 6px;border:0;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer;color:#fff;background:' + bg;
+    b.onclick = fn;
+    return b;
+  };
+  const row = document.createElement('div');
+  row.style.cssText = 'display:flex;gap:6px;margin-top:10px';
+  row.append(
+    mkBtn('Copy no-website (' + noSite.length + ')', '#008751', () => copy(noSite, 'businesses without a website')),
+    mkBtn('Copy all (' + leads.length + ')', '#334155', () => copy(leads, 'businesses')),
+    mkBtn('Close', '#7F1D1D', () => box.remove())
+  );
+  box.append(title, info, area, row, status);
+  document.body.appendChild(box);
+})();
+  </script>
+
+  <!-- Fallback modal when the clipboard is blocked -->
+  <div id="botScriptModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-slate-900 text-sm flex items-center gap-2"><i data-lucide="terminal" class="w-4 h-4 text-brand-green"></i> Google Maps Scraper Script</h3>
+        <button onclick="closeBotScriptModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <p class="text-xs text-slate-500">Your browser blocked automatic copying. Copy the script below, then paste it into the Console on your Google Maps search tab.</p>
+      <textarea id="botScriptArea" readonly rows="12" class="w-full px-3 py-2 rounded-xl bg-slate-950 text-emerald-200 text-[11px] font-mono border border-slate-800 resize-none"></textarea>
+      <div class="flex items-center justify-between gap-3">
+        <span id="botModalStatus" class="text-xs font-semibold text-brand-green"></span>
+        <button onclick="copyFromBotModal()" class="px-4 py-2 rounded-xl bg-brand-green hover:bg-brand-darkgreen text-white text-xs font-bold flex items-center gap-1.5"><i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Script</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
